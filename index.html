@@ -100,6 +100,7 @@
     background: rgba(210,153,34,.14); color: #d29922;
     border-color: rgba(210,153,34,.3);
   }
+.tagv.root { background: rgba(168,85,247,.18); color: #c084fc; }
   .rel-row .size { color: #6b788b; font-size: 13.5px; }
   .rel-row a { color: #7cc0ff; text-decoration: none; font-size: 14.5px; }
   .rel-row a:hover { text-decoration: underline; }
@@ -289,6 +290,7 @@
     border: 1px solid rgba(63,185,80,.3);
   }
 .cl-tag-beta { background: rgba(234,179,8,.15); color: #eab308; }
+.cl-tag-root { background: rgba(168,85,247,.18); color: #c084fc; }
   .cl-tag.beta {
     background: rgba(210,153,34,.14); color: #d29922;
     border-color: rgba(210,153,34,.3);
@@ -415,41 +417,7 @@
 
     <div class="changelog">
 
-      <article class="cl-item">
-        <div class="cl-head">
-          <span class="cl-ver">0.3.2-Beta1</span>
-          <span class="cl-tag cl-tag-beta">测试版</span>
-          <span class="cl-date">2026.11.30</span>
-        </div>
-
-        <h4>内核换底</h4>
-        <ul>
-          <li>整个界面换成 PCL Living Fork 内核，设置、实例、下载各页重写。</li>
-          <li>窗口、闪屏、侧栏、更新页统一使用 M 图标。</li>
-          <li>侧栏设置项合并为「Max 设置」，联机与更新设置各归其位。</li>
-        </ul>
-
-        <h4>联机</h4>
-        <ul>
-          <li><strong>IPv6 直连</strong>：无需中转服务器。房主开房拿邀请码，房客粘贴即可加入。</li>
-          <li>陶瓦联机与 IPv6 直连可在联机页切换，两套方案互斥，同一时间只运行一种。</li>
-          <li>联机网络设置从设置页迁到联机页。</li>
-        </ul>
-
-        <h4>新增</h4>
-        <ul>
-          <li>界面帧率限制：30 / 60 / 90 / 120 / 不限制，低配机可明显减轻掉帧。</li>
-          <li>玻璃界面开关，可关闭磨砂玻璃与桌面采样。</li>
-          <li>更新地址与 Issues 全部指向本项目仓库，默认更新源改为 GitHub。</li>
-        </ul>
-
-        <h4>注意</h4>
-        <ul>
-          <li><strong>界面语言切换暂未开放</strong>：目前只有 Max 设置页完成翻译，其余界面仍为中文，全量翻译完成后恢复。</li>
-          <li>单文件版首次启动解压至 <code>%TEMP%\.net\</code>，报错时可手动清理该目录。</li>
-          <li>上游整合包更新、模组依赖检查尚未做全量验证。</li>
-        </ul>
-      </article>
+      
 
       <article class="cl-item">
         <div class="cl-head">
@@ -483,7 +451,7 @@
       <article class="cl-item">
         <div class="cl-head">
           <span class="cl-ver">0.3.0</span>
-          <span class="cl-tag">正式版</span>
+          <span class="cl-tag cl-tag-root">开山鼻祖</span>
           <span class="cl-date">2026.11.16</span>
         </div>
 
@@ -661,9 +629,14 @@
 
         html += '<div class="rel-row">';
         html += '<span>' + esc(rel.tag_name);
-        html += rel.prerelease
-          ? '<span class="tagv beta">测试版</span>'
-          : '<span class="tagv">稳定版</span>';
+        if (esc(rel.tag_name) === 'v0.3.0') {
+          // 0.3.0 是整个 PCL_Max 的起点，单独标出来，别让它埋在一堆版本号里。
+          html += '<span class="tagv root">开山鼻祖</span>';
+        } else if (rel.prerelease) {
+          html += '<span class="tagv beta">测试版</span>';
+        } else {
+          html += '<span class="tagv">稳定版</span>';
+        }
         html += '</span>';
         html += '<span class="size">' + fmtSize(asset.size) + '</span>';
         html += '<a href="' + esc(asset.browser_download_url) + '">下载</a>';
@@ -1117,7 +1090,6 @@
       '</label>' +
       '<div class="ai-model-hint" id="aiModelHint"></div>' +
       '</div>' +
-
 
       '<div class="ai-actions">' +
       '<button class="btn primary" id="btnAskAi" type="button">开始分析</button>' +
