@@ -624,12 +624,13 @@
     .then(function (list) {
       if (!Array.isArray(list) || list.length === 0) return;
 
-      // 顶栏版本号取第一个非预发布版本；全是预发布就取第一个
-      var stable = null;
+      // 顶栏版本号取最新发布的那一版（GitHub API 已按发布时间倒序）。
+      // 之前优先挑非预发布版本，刚发 Beta 之后顶栏还挂着旧稳定版号，看着像没更新。
+      var head = null;
       for (var i = 0; i < list.length; i++) {
-        if (!list[i].prerelease && !list[i].draft) { stable = list[i]; break; }
+        if (!list[i].draft) { head = list[i]; break; }
       }
-      var head = stable || list[0];
+      head = head || list[0];
       document.getElementById('ver').textContent = head.tag_name;
 
       // 主下载按钮直接指向 exe
@@ -643,12 +644,11 @@
 
       // 版本列表
       var html = '';
-      // 稳定版排前面：用户来这里首先想要能用的那版，测试版是补充信息。
-      // GitHub API 按创建时间倒序返回，刚发的测试版会排在稳定版前面，
-      // 不重排的话最新正式版会被挤到列表中间甚至第五位之外。
-      var ordered = [];
-      for (var s = 0; s < list.length; s++) if (!list[s].prerelease && !list[s].draft) ordered.push(list[s]);
-      for (var b = 0; b < list.length; b++) if (list[b].prerelease && !list[b].draft) ordered.push(list[b]);
+      // 按发布时间倒序：最新发的永远在最上面，稳定版和测试版不分区。
+      // 之前的做法是把稳定版整体提前，结果刚发的 0.3.2-Beta1 被挤到两个旧稳定版
+      // 后面，看起来像是在推荐过时的版本。发布时间才是用户判断"哪个最新"的依据，
+      // 是否测试版由标签说明，不需要靠位置表达。
+      var ordered = list.filter(function (r) { return !r.draft; });
 
       for (var k = 0; k < Math.min(ordered.length, 5); k++) {
         var rel = ordered[k];
